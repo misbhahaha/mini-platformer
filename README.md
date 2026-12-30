@@ -1,5 +1,7 @@
 # Mini Platformer
 
+**[▶ Play it in your browser](https://misbhahaha.github.io/mini-platformer/)**
+
 A 2D platformer written in C and C++ with [raylib](https://www.raylib.com/). Run, jump, stomp enemies, collect coins and reach the flag.
 
 ![Gameplay screenshot](screenshot.png)
