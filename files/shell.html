@@ -2,26 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Mini Platformer</title>
 <style>
-  body { margin: 0; background: #1e1e2e; color: #eee; font-family: sans-serif; text-align: center; }
-  canvas { max-width: 100%; max-height: 75vh; object-fit: contain; }
-  #pad { display: flex; gap: 8px; justify-content: center; padding: 8px; }
-  button { font-size: 20px; padding: 14px 18px; border: 0; border-radius: 10px;
-           touch-action: none; user-select: none; -webkit-user-select: none; }
-  @media (pointer: fine) { #pad { display: none; } }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1e1e2e; }
+  body { display: flex; justify-content: center; align-items: center;
+         user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #stage { position: relative; }
+  canvas { position: absolute; left: 0; top: 0; width: 800px; height: 480px; transform-origin: 0 0; }
+  button { position: fixed; width: 76px; height: 76px; border: 0; border-radius: 50%;
+           background: rgba(255,255,255,.4); color: #000; font: bold 18px sans-serif; touch-action: none; }
+  .small { top: 8px; width: 64px; height: 34px; border-radius: 8px; font-size: 12px; }
+  #left, #right, #jump { bottom: calc(24px + env(safe-area-inset-bottom)); }
+  #left { left: calc(12px + env(safe-area-inset-left)); }
+  #right { left: calc(100px + env(safe-area-inset-left)); }
+  #jump { right: calc(16px + env(safe-area-inset-right)); width: 92px; height: 92px; }
+  @media (orientation: portrait) { body { align-items: flex-start; padding-top: 60px; } }
+  @media (pointer: fine) { button { display: none; } }
 </style>
 </head>
 <body>
-<canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
-<div id="pad">
-  <button data-key="37">◀</button><button data-key="39">▶</button>
-  <button data-key="13">Start</button><button data-key="80">Pause</button>
-  <button data-key="82">Restart</button><button data-key="32">Jump</button>
-</div>
+<div id="stage"><canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas></div>
+<button id="left" data-key="37">◀</button>
+<button id="right" data-key="39">▶</button>
+<button id="jump" data-key="32">JUMP</button>
+<button class="small" style="left:calc(50% - 100px)" data-key="13">Start</button>
+<button class="small" style="left:calc(50% - 32px)" data-key="80">Pause</button>
+<button class="small" style="left:calc(50% + 36px)" data-key="82">Restart</button>
 <script>
 var Module = { canvas: document.getElementById('canvas') };
+function fit() {
+  const s = Math.min(innerWidth / 800, innerHeight / 480);
+  const stage = document.getElementById('stage');
+  stage.style.width = 800 * s + 'px';
+  stage.style.height = 480 * s + 'px';
+  Module.canvas.style.transform = 'scale(' + s + ')';
+}
+addEventListener('resize', fit);
+fit();
 for (const b of document.querySelectorAll('button')) {
   const send = type => window.dispatchEvent(
     new KeyboardEvent(type, { keyCode: +b.dataset.key, which: +b.dataset.key }));
