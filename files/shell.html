@@ -2,16 +2,34 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mini Platformer</title>
 <style>
   body { margin: 0; background: #1e1e2e; color: #eee; font-family: sans-serif; text-align: center; }
-  canvas { max-width: 100%; margin-top: 20px; }
+  canvas { max-width: 100%; max-height: 75vh; object-fit: contain; }
+  #pad { display: flex; gap: 8px; justify-content: center; padding: 8px; }
+  button { font-size: 20px; padding: 14px 18px; border: 0; border-radius: 10px;
+           touch-action: none; user-select: none; -webkit-user-select: none; }
+  @media (pointer: fine) { #pad { display: none; } }
 </style>
 </head>
 <body>
 <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()"></canvas>
-<p>Click the game, then press Enter. Move: A/D or arrows. Jump: Space. Pause: P.</p>
-<script>var Module = { canvas: document.getElementById('canvas') };</script>
+<div id="pad">
+  <button data-key="37">◀</button><button data-key="39">▶</button>
+  <button data-key="13">Start</button><button data-key="80">Pause</button>
+  <button data-key="82">Restart</button><button data-key="32">Jump</button>
+</div>
+<script>
+var Module = { canvas: document.getElementById('canvas') };
+for (const b of document.querySelectorAll('button')) {
+  const send = type => window.dispatchEvent(
+    new KeyboardEvent(type, { keyCode: +b.dataset.key, which: +b.dataset.key }));
+  b.addEventListener('pointerdown', e => { e.preventDefault(); send('keydown'); });
+  for (const end of ['pointerup', 'pointercancel', 'pointerleave'])
+    b.addEventListener(end, () => send('keyup'));
+}
+</script>
 {{{ SCRIPT }}}
 </body>
 </html>
