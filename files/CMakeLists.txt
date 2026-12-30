@@ -12,3 +12,9 @@ FetchContent_MakeAvailable(raylib)
 
 add_executable(platformer main.cpp physics.c)
 target_link_libraries(platformer raylib)
+
+if (EMSCRIPTEN)
+    set_target_properties(platformer PROPERTIES OUTPUT_NAME index SUFFIX .html)
+    target_link_options(platformer PRIVATE -sUSE_GLFW=3 -sASYNCIFY -sALLOW_MEMORY_GROWTH=1
+        --shell-file ${CMAKE_CURRENT_SOURCE_DIR}/shell.html)
+endif()
